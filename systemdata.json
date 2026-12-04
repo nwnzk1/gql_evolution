@@ -10,6 +10,7 @@
       "name": "activity",
       "label": "Aktivita",
       "description": "Kořen stromu typů aktivit",
+      "rbacobject_id": "d75d64a4-bf5f-43c5-9c14-8fda7aff6c09",
       "_chunk": 0
     },
     {
@@ -19,6 +20,7 @@
       "name": "created",
       "label": "Vytvořeno",
       "description": "Vznik entity",
+      "rbacobject_id": "d75d64a4-bf5f-43c5-9c14-8fda7aff6c09",
       "_chunk": 1
     },
     {
@@ -28,6 +30,7 @@
       "name": "changed",
       "label": "Změněno",
       "description": "Změna entity",
+      "rbacobject_id": "d75d64a4-bf5f-43c5-9c14-8fda7aff6c09",
       "_chunk": 1
     },
     {
@@ -37,6 +40,7 @@
       "name": "state_changed",
       "label": "Změna stavu",
       "description": "Změna stavu entity",
+      "rbacobject_id": "d75d64a4-bf5f-43c5-9c14-8fda7aff6c09",
       "_chunk": 2
     },
     {
@@ -46,6 +50,7 @@
       "name": "member_added",
       "label": "Přidán člen",
       "description": "Do entity byl přidán člen",
+      "rbacobject_id": "d75d64a4-bf5f-43c5-9c14-8fda7aff6c09",
       "_chunk": 2
     },
     {
@@ -55,6 +60,7 @@
       "name": "document_added",
       "label": "Přidán dokument",
       "description": "K entitě byl přidán dokument",
+      "rbacobject_id": "d75d64a4-bf5f-43c5-9c14-8fda7aff6c09",
       "_chunk": 2
     }
   ],
@@ -66,7 +72,8 @@
       "activity_type_id": "5da9bffc-e42a-4f1c-887c-196969c134dd",
       "actor_id": "f3a3bad1-3e6e-4649-bb79-3006f79ed5ff",
       "title": "Skupina vytvořena",
-      "content": "Uživatel vytvořil novou skupinu."
+      "content": "Uživatel vytvořil novou skupinu.",
+      "rbacobject_id": "d75d64a4-bf5f-43c5-9c14-8fda7aff6c09"
     },
     {
       "id": "f635ec0e-8ff3-412b-a91b-8c634b9ac156",
@@ -75,7 +82,8 @@
       "activity_type_id": "262f1f7a-5ef9-48d3-8408-69a50ce865d4",
       "actor_id": "1cb4274a-7f19-4314-b9e7-d389d4fe98ba",
       "title": "Přidán člen",
-      "content": "Do skupiny byl přidán nový člen."
+      "content": "Do skupiny byl přidán nový člen.",
+      "rbacobject_id": "d75d64a4-bf5f-43c5-9c14-8fda7aff6c09"
     },
     {
       "id": "11c3a8a0-5568-42c2-ad6f-3341c6dd9238",
@@ -84,7 +92,8 @@
       "activity_type_id": "f5cfecdc-051f-464c-a6c6-fcd3a1ca29b9",
       "actor_id": "f3a3bad1-3e6e-4649-bb79-3006f79ed5ff",
       "title": "Nahrán dokument",
-      "content": "K projektu byl přidán dokument."
+      "content": "K projektu byl přidán dokument.",
+      "rbacobject_id": "d75d64a4-bf5f-43c5-9c14-8fda7aff6c09"
     },
     {
       "id": "e9b1a09a-c88c-4110-9495-7ec3cc977723",
@@ -93,7 +102,8 @@
       "activity_type_id": "d0e9c364-298d-4cad-9843-08607bf88198",
       "actor_id": "1cb4274a-7f19-4314-b9e7-d389d4fe98ba",
       "title": "Stav změněn",
-      "content": "Stav byl změněn na schváleno."
+      "content": "Stav byl změněn na schváleno.",
+      "rbacobject_id": "d75d64a4-bf5f-43c5-9c14-8fda7aff6c09"
     }
   ]
 }
