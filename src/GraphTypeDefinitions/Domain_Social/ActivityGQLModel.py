@@ -145,7 +145,7 @@ class ActivityMutation:
         description='Update an Activity',
         permission_classes=[OnlyForAuthentized],
         extensions=[
-            UserAccessControlExtension[UpdateError, ActivityGQLModel](roles=['plánovací administrátor']),
+            UserAccessControlExtension[UpdateError, ActivityGQLModel](roles=['administrátor']),
             UserRoleProviderExtension[UpdateError, ActivityGQLModel](),
             RbacProviderExtension[UpdateError, ActivityGQLModel](),
             LoadDataExtension[UpdateError, ActivityGQLModel](),
@@ -176,7 +176,7 @@ class ActivityMutation:
         description='Delete an Activity',
         permission_classes=[OnlyForAuthentized],
         extensions=[
-            UserAccessControlExtension[DeleteError, ActivityGQLModel](roles=['plánovací administrátor']),
+            UserAccessControlExtension[DeleteError, ActivityGQLModel](roles=['administrátor']),
             UserRoleProviderExtension[DeleteError, ActivityGQLModel](),
             RbacProviderExtension[DeleteError, ActivityGQLModel](),
             LoadDataExtension[DeleteError, ActivityGQLModel](),
