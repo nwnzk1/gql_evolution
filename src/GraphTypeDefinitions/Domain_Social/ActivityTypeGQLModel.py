@@ -12,7 +12,6 @@ from uoishelpers.resolvers import (
     InsertError,
     InputModelMixin,
     PageResolver,
-    ScalarResolver,
     UpdateError,
     VectorResolver,
     createInputs2,
@@ -45,11 +44,18 @@ class ActivityTypeGQLModel(BaseGQLModel):
     description: typing.Optional[str] = strawberry.field(default=None, description='Description of the activity type', permission_classes=[OnlyForAuthentized])
     parent_id: typing.Optional[IDType] = strawberry.field(default=None, description='Parent activity type id', permission_classes=[OnlyForAuthentized])
 
-    parent: typing.Optional['ActivityTypeGQLModel'] = strawberry.field(
+    # Pozn.: ScalarResolver cte cizi klic pres getattr(self, ...), ale na instanci je hodnota None
+    # (skutecna data jsou v self._dbdata), proto vztah resolvujeme pres get_db_value.
+    @strawberry.field(
         description='Parent activity type',
         permission_classes=[OnlyForAuthentized],
-        resolver=ScalarResolver['ActivityTypeGQLModel'](fkey_field_name='parent_id'),
     )
+    async def parent(self, info: ApplicationInfo) -> typing.Optional['ActivityTypeGQLModel']:
+        parent_id = self.get_db_value('parent_id')
+        if parent_id is None:
+            return None
+        return await ActivityTypeGQLModel.resolve_reference(info=info, id=parent_id)
+
     children: typing.List['ActivityTypeGQLModel'] = strawberry.field(
         description='Child activity types',
         permission_classes=[OnlyForAuthentized],
@@ -114,7 +120,7 @@ class ActivityTypeMutation:
         description='Insert an ActivityType',
         permission_classes=[OnlyForAuthentized],
         extensions=[
-            UserAccessControlExtension[InsertError, ActivityTypeGQLModel](roles=['plánovací administrátor']),
+            UserAccessControlExtension[InsertError, ActivityTypeGQLModel](roles=['administrátor']),
             UserRoleProviderExtension[InsertError, ActivityTypeGQLModel](),
             RbacProviderExtension[InsertError, ActivityTypeGQLModel](),
             LoadDataExtension[InsertError, ActivityTypeGQLModel](getLoader=ActivityTypeGQLModel.getLoader, primary_key_name='parent_id'),
@@ -145,7 +151,7 @@ class ActivityTypeMutation:
         description='Update an ActivityType',
         permission_classes=[OnlyForAuthentized],
         extensions=[
-            UserAccessControlExtension[UpdateError, ActivityTypeGQLModel](roles=['plánovací administrátor']),
+            UserAccessControlExtension[UpdateError, ActivityTypeGQLModel](roles=['administrátor']),
             UserRoleProviderExtension[UpdateError, ActivityTypeGQLModel](),
             RbacProviderExtension[UpdateError, ActivityTypeGQLModel](),
             LoadDataExtension[UpdateError, ActivityTypeGQLModel](),
@@ -176,7 +182,7 @@ class ActivityTypeMutation:
         description='Delete an ActivityType',
         permission_classes=[OnlyForAuthentized],
         extensions=[
-            UserAccessControlExtension[DeleteError, ActivityTypeGQLModel](roles=['plánovací administrátor']),
+            UserAccessControlExtension[DeleteError, ActivityTypeGQLModel](roles=['administrátor']),
             UserRoleProviderExtension[DeleteError, ActivityTypeGQLModel](),
             RbacProviderExtension[DeleteError, ActivityTypeGQLModel](),
             LoadDataExtension[DeleteError, ActivityTypeGQLModel](),

@@ -12,7 +12,6 @@ from uoishelpers.resolvers import (
     InsertError,
     InputModelMixin,
     PageResolver,
-    ScalarResolver,
     UpdateError,
     createInputs2,
 )
@@ -46,16 +45,32 @@ class ActivityGQLModel(BaseGQLModel):
     title: typing.Optional[str] = strawberry.field(default=None, description='Short title of the activity', permission_classes=[OnlyForAuthentized])
     content: typing.Optional[str] = strawberry.field(default=None, description='Additional description of the activity', permission_classes=[OnlyForAuthentized])
 
-    activity_type: typing.Optional[ActivityTypeGQLModel] = strawberry.field(
+    # Pozn.: ScalarResolver cte cizi klic pres getattr(self, ...), ale na instanci je hodnota None
+    # (skutecna data jsou v self._dbdata), proto vztahy resolvujeme pres get_db_value.
+    @strawberry.field(
         description='Type of the activity',
         permission_classes=[OnlyForAuthentized],
-        resolver=ScalarResolver[ActivityTypeGQLModel](fkey_field_name='activity_type_id'),
     )
-    actor: typing.Optional[UserGQLModel] = strawberry.field(
+    async def activity_type(self, info: ApplicationInfo) -> typing.Optional[ActivityTypeGQLModel]:
+        from .ActivityTypeGQLModel import ActivityTypeGQLModel as _ActivityTypeGQLModel
+
+        activity_type_id = self.get_db_value('activity_type_id')
+        if activity_type_id is None:
+            return None
+        return await _ActivityTypeGQLModel.resolve_reference(info=info, id=activity_type_id)
+
+    @strawberry.field(
         description='User who caused the activity',
         permission_classes=[OnlyForAuthentized],
-        resolver=ScalarResolver[UserGQLModel](fkey_field_name='actor_id'),
     )
+    async def actor(self, info: ApplicationInfo) -> typing.Optional[UserGQLModel]:
+        # UserGQLModel je externi (federation) stub, vracime jen referenci na uzivatele.
+        from src.GraphTypeDefinitions.Domain_UG.UserGQLModel import UserGQLModel as _UserGQLModel
+
+        actor_id = self.get_db_value('actor_id')
+        if actor_id is None:
+            return None
+        return _UserGQLModel(id=actor_id)
 
 
 @strawberry.interface(description='Activity queries')
