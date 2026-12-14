@@ -22,6 +22,14 @@ from src.GraphTypeDefinitions.BaseGQLModel import BaseGQLModel, IDType
 ActivityTypeGQLModel = typing.Annotated['ActivityTypeGQLModel', strawberry.lazy('.ActivityTypeGQLModel')]
 UserGQLModel = typing.Annotated['UserGQLModel', strawberry.lazy('src.GraphTypeDefinitions.Domain_UG.UserGQLModel')]
 
+# Role (roletype.name) potrebne pro jednotlive operace. Kazda zmena ma vlastni vstupni typ
+# s jen povolenymi poli a vlastni seznam roli; sirsi okruh uzivatelu smi menit jen bezne udaje,
+# citlivejsi zmeny (vazby aktivity) smi jen uzsi okruh.
+ROLES_ACTIVITY_INSERT = ['administrátor']
+ROLES_ACTIVITY_UPDATE = ['administrátor', 'plánovací administrátor']  # pouze title a content
+ROLES_ACTIVITY_REASSIGN = ['administrátor']
+ROLES_ACTIVITY_DELETE = ['administrátor']
+
 
 @createInputs2
 class ActivityInputFilter:
@@ -102,16 +110,23 @@ class ActivityInsertGQLModel(InputModelMixin):
     rbacobject_id: strawberry.Private[IDType] = None
 
 
-@strawberry.input(description='Input type for updating an Activity')
+@strawberry.input(description='Input type for updating the text of an Activity (title, content only)')
 class ActivityUpdateGQLModel:
+    id: IDType = strawberry.field(description='Activity id')
+    lastchange: datetime.datetime = strawberry.field(description='Timestamp')
+    title: typing.Optional[str] = strawberry.field(description='Short title', default=strawberry.UNSET)
+    content: typing.Optional[str] = strawberry.field(description='Description', default=strawberry.UNSET)
+    changedby_id: strawberry.Private[IDType] = None
+
+
+@strawberry.input(description='Input type for changing the links of an Activity (type, actor, related entity)')
+class ActivityReassignGQLModel:
     id: IDType = strawberry.field(description='Activity id')
     lastchange: datetime.datetime = strawberry.field(description='Timestamp')
     entity_id: typing.Optional[IDType] = strawberry.field(description='Id of the related entity', default=strawberry.UNSET)
     entity_type_id: typing.Optional[IDType] = strawberry.field(description='Type of the related entity', default=strawberry.UNSET)
     activity_type_id: typing.Optional[IDType] = strawberry.field(description='Activity type id', default=strawberry.UNSET)
     actor_id: typing.Optional[IDType] = strawberry.field(description='Actor user id', default=strawberry.UNSET)
-    title: typing.Optional[str] = strawberry.field(description='Short title', default=strawberry.UNSET)
-    content: typing.Optional[str] = strawberry.field(description='Description', default=strawberry.UNSET)
     changedby_id: strawberry.Private[IDType] = None
 
 
@@ -129,7 +144,7 @@ class ActivityMutation:
         description='Insert an Activity',
         permission_classes=[OnlyForAuthentized],
         extensions=[
-            UserAccessControlExtension[InsertError, ActivityGQLModel](roles=['administrátor']),
+            UserAccessControlExtension[InsertError, ActivityGQLModel](roles=ROLES_ACTIVITY_INSERT),
             UserRoleProviderExtension[InsertError, ActivityGQLModel](),
             RbacProviderExtension[InsertError, ActivityGQLModel](),
             LoadDataExtension[InsertError, ActivityGQLModel](getLoader=ActivityTypeGQLModel.getLoader, primary_key_name='activity_type_id'),
@@ -157,10 +172,10 @@ class ActivityMutation:
         )
 
     @strawberry.mutation(
-        description='Update an Activity',
+        description='Update title and content of an Activity',
         permission_classes=[OnlyForAuthentized],
         extensions=[
-            UserAccessControlExtension[UpdateError, ActivityGQLModel](roles=['administrátor']),
+            UserAccessControlExtension[UpdateError, ActivityGQLModel](roles=ROLES_ACTIVITY_UPDATE),
             UserRoleProviderExtension[UpdateError, ActivityGQLModel](),
             RbacProviderExtension[UpdateError, ActivityGQLModel](),
             LoadDataExtension[UpdateError, ActivityGQLModel](),
@@ -188,10 +203,41 @@ class ActivityMutation:
         )
 
     @strawberry.mutation(
+        description='Change the links of an Activity (activity type, actor, related entity)',
+        permission_classes=[OnlyForAuthentized],
+        extensions=[
+            UserAccessControlExtension[UpdateError, ActivityGQLModel](roles=ROLES_ACTIVITY_REASSIGN),
+            UserRoleProviderExtension[UpdateError, ActivityGQLModel](),
+            RbacProviderExtension[UpdateError, ActivityGQLModel](),
+            LoadDataExtension[UpdateError, ActivityGQLModel](),
+        ],
+    )
+    async def activity_reassign(
+        self,
+        info: ApplicationInfo,
+        activity: ActivityReassignGQLModel,
+        db_row: typing.Any,
+        rbacobject_id: IDType,
+        user_roles: typing.List[dict],
+    ) -> typing.Union[ActivityGQLModel, UpdateError[ActivityGQLModel]]:
+        service = info.ServiceCtx.Services.ActivityService
+        return await service.ExecuteServiceMethod(
+            service.Update(ctx=info.ServiceCtx, entity=activity),
+            Error=service.CreateErrorCallback(
+                ErrorClass=UpdateError[ActivityGQLModel],
+                code='9f6d73c2-3b6d-4b28-a13c-1c7e7c5a2004',
+                location='activity_reassign',
+                _input=activity,
+                _entity=ActivityGQLModel.from_dataclass(db_row),
+            ),
+            OK=ActivityGQLModel.from_dataclass,
+        )
+
+    @strawberry.mutation(
         description='Delete an Activity',
         permission_classes=[OnlyForAuthentized],
         extensions=[
-            UserAccessControlExtension[DeleteError, ActivityGQLModel](roles=['administrátor']),
+            UserAccessControlExtension[DeleteError, ActivityGQLModel](roles=ROLES_ACTIVITY_DELETE),
             UserRoleProviderExtension[DeleteError, ActivityGQLModel](),
             RbacProviderExtension[DeleteError, ActivityGQLModel](),
             LoadDataExtension[DeleteError, ActivityGQLModel](),
